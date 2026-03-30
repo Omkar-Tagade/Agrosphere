@@ -1,9 +1,10 @@
+// ==================== FILE: src/pages/scheme.jsx ====================
 import React, { useState, useEffect } from 'react';
 import SchemeCard from '../components/schemecard';
 import './scheme.css';
 
 // API Configuration
-const API_BASE_URL = 'http://localhost:8084/api';
+const API_BASE_URL = 'http://localhost:8080/api';
 
 const SchemesPage = ({ farmerProfile }) => {
   // State for profile-based schemes
@@ -16,60 +17,27 @@ const SchemesPage = ({ farmerProfile }) => {
     income: '',
     category: 'General'
   });
-  const validateFarmerProfile = (profile) => {
-  const errors = {};
-
-  if (!profile.name || profile.name.trim().length < 3) {
-    errors.name = 'Name must be at least 3 characters';
-  }
-
-  if (!profile.state || profile.state.trim() === '') {
-    errors.state = 'State is required';
-  }
-
-  const landSize = parseFloat(profile.landSize);
-  if (isNaN(landSize) || landSize <= 0) {
-    errors.landSize = 'Land size must be a positive number';
-  }
-
-  if (!profile.cropType || profile.cropType.trim() === '') {
-    errors.cropType = 'Crop type is required';
-  }
-
-  return {
-    isValid: Object.keys(errors).length === 0,
-    errors
-  };
-};
-
   const [additionalSchemes, setAdditionalSchemes] = useState([]);
   const [formLoading, setFormLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const { isValid: isProfileComplete, errors: profileErrors } =
-  validateFarmerProfile(farmerProfile);
+  // Check if profile is complete (all required fields filled)
+  const isProfileComplete = 
+    farmerProfile?.name?.trim() && 
+    farmerProfile?.state?.trim() && 
+    farmerProfile?.landSize && 
+    Number(farmerProfile.landSize) > 0 &&
+    farmerProfile?.cropType?.trim();
 
-  // Fetch schemes based on profile when component mounts or profile changes
+  // Fetch schemes based on profile when profile becomes complete
   useEffect(() => {
-  if (!isProfileComplete) return;
-  fetchProfileBasedSchemes();
-}, [farmerProfile]);
-
-{!isProfileComplete && (
-  <div className="profile-incomplete-message">
-    <div className="message-icon">👤</div>
-    <h3>Profile Incomplete or Invalid</h3>
-
-    <ul className="profile-errors">
-      {Object.values(profileErrors).map((err, index) => (
-        <li key={index}>{err}</li>
-      ))}
-    </ul>
-
-    <p>Fix the above issues to unlock personalized schemes.</p>
-  </div>
-)}
-
+    if (isProfileComplete) {
+      fetchProfileBasedSchemes();
+    } else {
+      // Clear schemes if profile becomes incomplete
+      setProfileSchemes([]);
+    }
+  }, [isProfileComplete, farmerProfile.name, farmerProfile.state, farmerProfile.landSize, farmerProfile.cropType]);
 
   // API CALL 1: Fetch schemes based on saved profile
   const fetchProfileBasedSchemes = async () => {
@@ -83,10 +51,10 @@ const SchemesPage = ({ farmerProfile }) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          name: farmerProfile.name,
-          state: farmerProfile.state,
+          name: farmerProfile.name.trim(),
+          state: farmerProfile.state.trim(),
           landSize: parseFloat(farmerProfile.landSize),
-          cropType: farmerProfile.cropType
+          cropType: farmerProfile.cropType.trim()
         })
       });
 
@@ -105,10 +73,27 @@ const SchemesPage = ({ farmerProfile }) => {
     }
   };
 
-  
   // API CALL 2: Find additional eligible schemes with more details
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    // Validate profile again before submission
+    if (!isProfileComplete) {
+      setError('Please complete your profile (Name, State, Land Size, Crop Type) before searching for schemes.');
+      return;
+    }
+
+    // Validate form fields
+    if (!formData.age || Number(formData.age) < 18 || Number(formData.age) > 100) {
+      setError('Please enter a valid age (18-100)');
+      return;
+    }
+
+    if (!formData.income || Number(formData.income) < 0) {
+      setError('Please enter a valid income (must be 0 or greater)');
+      return;
+    }
+
     setFormLoading(true);
     setError(null);
     setAdditionalSchemes([]);
@@ -116,10 +101,10 @@ const SchemesPage = ({ farmerProfile }) => {
     try {
       // Combine profile data with form data for ML prediction
       const requestData = {
-        name: farmerProfile.name,
-        state: farmerProfile.state,
+        name: farmerProfile.name.trim(),
+        state: farmerProfile.state.trim(),
         landSize: parseFloat(farmerProfile.landSize),
-        cropType: farmerProfile.cropType,
+        cropType: farmerProfile.cropType.trim(),
         age: parseInt(formData.age),
         income: parseFloat(formData.income),
         category: formData.category
@@ -141,7 +126,7 @@ const SchemesPage = ({ farmerProfile }) => {
       setAdditionalSchemes(data.schemes || []);
     } catch (err) {
       console.error('Error fetching eligible schemes:', err);
-      setError('Failed to fetch schemes. Please ensure the backend is running on localhost:8084');
+      setError('Failed to fetch schemes. Please ensure the backend is running on localhost:8080');
       setAdditionalSchemes(getAdditionalDemoSchemes());
     } finally {
       setFormLoading(false);
@@ -153,6 +138,8 @@ const SchemesPage = ({ farmerProfile }) => {
       ...formData,
       [e.target.name]: e.target.value
     });
+    // Clear error when user starts typing
+    if (error) setError(null);
   };
 
   return (
@@ -165,10 +152,17 @@ const SchemesPage = ({ farmerProfile }) => {
           <div className="profile-incomplete-message">
             <div className="message-icon">👤</div>
             <h3>Complete Your Profile First</h3>
-            <p>Please complete your farmer profile (Name, State, Land Size, Crop Type) to see personalized scheme recommendations.</p>
-            <button onClick={() => window.location.reload()} className="refresh-btn">
-              Check Profile Status
-            </button>
+            <p>Please complete your farmer profile to see personalized scheme recommendations.</p>
+            <div className="missing-fields">
+              <h4>Required Fields:</h4>
+              <ul>
+                {!farmerProfile?.name?.trim() && <li>❌ Full Name</li>}
+                {!farmerProfile?.state?.trim() && <li>❌ State</li>}
+                {(!farmerProfile?.landSize || Number(farmerProfile.landSize) <= 0) && <li>❌ Land Size (must be greater than 0)</li>}
+                {!farmerProfile?.cropType?.trim() && <li>❌ Crop Type</li>}
+              </ul>
+              <p className="help-text">Click the profile icon at the top right to update your information.</p>
+            </div>
           </div>
         ) : (
           <>
@@ -176,9 +170,11 @@ const SchemesPage = ({ farmerProfile }) => {
             <div className="profile-schemes-section">
               <div className="section-header">
                 <h2>Schemes Based on Your Profile</h2>
-                <p className="profile-info">
-                  📍 {farmerProfile.state} | 🌾 {farmerProfile.cropType} | 📏 {farmerProfile.landSize} acres
-                </p>
+                <div className="profile-info">
+                  <span>📍 {farmerProfile.state}</span>
+                  <span>🌾 {farmerProfile.cropType}</span>
+                  <span>📏 {farmerProfile.landSize} acres</span>
+                </div>
               </div>
 
               {profileLoading ? (
@@ -273,7 +269,9 @@ const SchemesPage = ({ farmerProfile }) => {
                   <div className="error-icon">⚠️</div>
                   <div className="error-content">
                     <p>{error}</p>
-                    <p className="error-sub">Showing demo schemes for reference</p>
+                    {error.includes('backend') && (
+                      <p className="error-sub">Showing demo schemes for reference</p>
+                    )}
                   </div>
                 </div>
               )}
