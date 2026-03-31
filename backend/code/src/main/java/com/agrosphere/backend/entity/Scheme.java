@@ -50,10 +50,10 @@ public class Scheme {
     private String applicationMode;
 
     @Column(columnDefinition = "TEXT")
-    private String documentsRequired;
+    private String documents_required;
 
     // Official application URL
-    private String applyLink;
+    private String apply_link;
 
     private Boolean active = true;
 
