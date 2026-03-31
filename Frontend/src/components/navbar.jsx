@@ -1,4 +1,5 @@
-import React from 'react';
+
+import React, { useState } from 'react';
 import { Home, FileText, Info, Mail, Menu, X, User } from 'lucide-react';
 import './navbar.css';
 
@@ -12,6 +13,8 @@ const Navbar = ({
   farmerProfile,
   setFarmerProfile
 }) => {
+  const [validationErrors, setValidationErrors] = useState({});
+
   const navItems = [
     { id: 'home', label: 'Home', icon: Home },
     { id: 'schemes', label: 'Schemes', icon: FileText },
@@ -19,56 +22,121 @@ const Navbar = ({
     { id: 'contact', label: 'Contact', icon: Mail }
   ];
 
+  // Validation functions
+  const validateName = (name) => {
+    if (!name || name.trim().length < 3) {
+      return 'Name must be at least 3 characters';
+    }
+    if (!/^[a-zA-Z\s]+$/.test(name)) {
+      return 'Name can only contain letters and spaces';
+    }
+    return null;
+  };
+
+  const validatePhone = (phone) => {
+    if (!phone) return null; // Phone is optional
+    if (!/^[6-9]\d{9}$/.test(phone)) {
+      return 'Phone must be 10 digits starting with 6, 7, 8, or 9';
+    }
+    return null;
+  };
+
+  const validateEmail = (email) => {
+    if (!email) return null; // Email is optional
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return 'Please enter a valid email address';
+    }
+    return null;
+  };
+
+  const validateLandSize = (landSize) => {
+    const size = Number(landSize);
+    if (!landSize || isNaN(size) || size <= 0) {
+      return 'Land size must be greater than 0';
+    }
+    if (size > 10000) {
+      return 'Land size seems too large. Please verify.';
+    }
+    return null;
+  };
+
+  const validateProfile = () => {
+    const errors = {};
+
+    const nameError = validateName(farmerProfile.name);
+    if (nameError) errors.name = nameError;
+
+    if (!farmerProfile.state) {
+      errors.state = 'State is required';
+    }
+
+    const landError = validateLandSize(farmerProfile.landSize);
+    if (landError) errors.landSize = landError;
+
+    if (!farmerProfile.cropType) {
+      errors.cropType = 'Crop type is required';
+    }
+
+    const phoneError = validatePhone(farmerProfile.phone);
+    if (phoneError) errors.phone = phoneError;
+
+    const emailError = validateEmail(farmerProfile.email);
+    if (emailError) errors.email = emailError;
+
+    return errors;
+  };
+
   const handleProfileUpdate = async (e) => {
-  e.preventDefault();
-  
-  // Validate required fields
-  if (!farmerProfile.name || !farmerProfile.state || !farmerProfile.landSize || !farmerProfile.cropType) {
-    alert('Please fill all required fields: Name, State, Land Size, and Crop Type');
-    return;
-  }
-  
-  try {
-    // Call backend API to save profile
-    const response = await fetch('http://localhost:8084/api/farmer/signup', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        name: farmerProfile.name,
-        state: farmerProfile.state,
-        landSize: parseFloat(farmerProfile.landSize),
-        cropType: farmerProfile.cropType,
-        phone: farmerProfile.phone,
-        email: farmerProfile.email
-      })
-    });
+    e.preventDefault();
+    
+    // Validate all fields
+    const errors = validateProfile();
+    setValidationErrors(errors);
 
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+    if (Object.keys(errors).length > 0) {
+      alert('Please fix the validation errors before saving.');
+      return;
     }
 
-    const data = await response.json();
-    
-    if (data.success) {
-      // Store profile ID in localStorage for future reference
-      localStorage.setItem('profileId', data.id);
+    try {
+      // Call backend API to save profile
+      const response = await fetch('http://localhost:8084/api/farmer/signup', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: farmerProfile.name.trim(),
+          state: farmerProfile.state,
+          landSize: parseFloat(farmerProfile.landSize),
+          cropType: farmerProfile.cropType,
+          phone: farmerProfile.phone || null,
+          email: farmerProfile.email || null
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
       
+      if (data.success) {
+        localStorage.setItem('profileId', data.id);
+        setShowProfile(false);
+        setValidationErrors({});
+        alert('Profile saved successfully! Visit Schemes page to see personalized recommendations.');
+      } else {
+        alert('Error saving profile: ' + data.message);
+      }
+      
+    } catch (error) {
+      console.error('Error saving profile:', error);
+      alert('Failed to save profile to database. Data saved locally only.');
       setShowProfile(false);
-      alert('Profile saved successfully to database! Visit Schemes page to see personalized recommendations.');
-    } else {
-      alert('Error setting profile: ' + data.message);
     }
-    
-  } catch (error) {
-    console.error('Error saving profile:', error);
-    alert('Failed to save profile to database. Please ensure backend is running.');
-    
-    // Fallback: Still close modal and save to localStorage
-    setShowProfile(false);
-  }
-};
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -76,10 +144,56 @@ const Navbar = ({
       ...farmerProfile,
       [name]: value
     });
+
+    // Clear validation error for this field
+    if (validationErrors[name]) {
+      setValidationErrors({
+        ...validationErrors,
+        [name]: null
+      });
+    }
   };
 
-  const isProfileComplete = farmerProfile.name && farmerProfile.state && 
-                            farmerProfile.landSize && farmerProfile.cropType;
+  const handlePhoneChange = (e) => {
+    const value = e.target.value.replace(/\D/g, ''); // Remove non-digits
+    if (value.length <= 10) {
+      setFarmerProfile({
+        ...farmerProfile,
+        phone: value
+      });
+      if (validationErrors.phone) {
+        setValidationErrors({
+          ...validationErrors,
+          phone: null
+        });
+      }
+    }
+  };
+
+  const handleLandSizeChange = (e) => {
+    const value = e.target.value;
+    // Allow positive numbers with decimals
+    if (value === '' || /^\d*\.?\d*$/.test(value)) {
+      setFarmerProfile({
+        ...farmerProfile,
+        landSize: value
+      });
+      if (validationErrors.landSize) {
+        setValidationErrors({
+          ...validationErrors,
+          landSize: null
+        });
+      }
+    }
+  };
+
+  const isProfileComplete = 
+    farmerProfile.name?.trim() && 
+    farmerProfile.state && 
+    farmerProfile.landSize && 
+    Number(farmerProfile.landSize) > 0 &&
+    farmerProfile.cropType &&
+    Object.keys(validateProfile()).length === 0;
 
   return (
     <>
@@ -174,7 +288,7 @@ const Navbar = ({
               {!isProfileComplete && (
                 <div className="profile-warning">
                   <span>⚠️</span>
-                  <p>Complete your profile to get personalized scheme recommendations</p>
+                  <p>Complete all required fields with valid data to get personalized scheme recommendations</p>
                 </div>
               )}
 
@@ -189,8 +303,12 @@ const Navbar = ({
                     name="name"
                     value={farmerProfile.name}
                     onChange={handleInputChange}
-                    placeholder="Enter your name"
+                    placeholder="Enter your full name"
+                    className={validationErrors.name ? 'error-input' : ''}
                   />
+                  {validationErrors.name && (
+                    <span className="error-text">{validationErrors.name}</span>
+                  )}
                 </div>
 
                 <div className="form-group">
@@ -199,6 +317,7 @@ const Navbar = ({
                     name="state"
                     value={farmerProfile.state}
                     onChange={handleInputChange}
+                    className={validationErrors.state ? 'error-input' : ''}
                   >
                     <option value="">Select State</option>
                     <option value="Andhra Pradesh">Andhra Pradesh</option>
@@ -230,19 +349,25 @@ const Navbar = ({
                     <option value="Uttarakhand">Uttarakhand</option>
                     <option value="West Bengal">West Bengal</option>
                   </select>
+                  {validationErrors.state && (
+                    <span className="error-text">{validationErrors.state}</span>
+                  )}
                 </div>
 
                 <div className="form-group">
                   <label>Land Size (acres) *</label>
                   <input
-                    type="number"
+                    type="text"
                     name="landSize"
                     value={farmerProfile.landSize}
-                    onChange={handleInputChange}
-                    step="0.1"
-                    min="0"
-                    placeholder="Enter land size"
+                    onChange={handleLandSizeChange}
+                    placeholder="Enter land size (e.g., 5.5)"
+                    className={validationErrors.landSize ? 'error-input' : ''}
                   />
+                  {validationErrors.landSize && (
+                    <span className="error-text">{validationErrors.landSize}</span>
+                  )}
+                  <span className="help-text">Enter positive numbers only (decimals allowed)</span>
                 </div>
 
                 <div className="form-group">
@@ -251,6 +376,7 @@ const Navbar = ({
                     name="cropType"
                     value={farmerProfile.cropType}
                     onChange={handleInputChange}
+                    className={validationErrors.cropType ? 'error-input' : ''}
                   >
                     <option value="">Select Crop Type</option>
                     <option value="Rice">Rice</option>
@@ -267,6 +393,9 @@ const Navbar = ({
                     <option value="Spices">Spices</option>
                     <option value="Other">Other</option>
                   </select>
+                  {validationErrors.cropType && (
+                    <span className="error-text">{validationErrors.cropType}</span>
+                  )}
                 </div>
               </div>
 
@@ -275,25 +404,35 @@ const Navbar = ({
                 <h3>Optional Information</h3>
                 
                 <div className="form-group">
-                  <label>Phone Number</label>
+                  <label>Phone Number (10 digits)</label>
                   <input
                     type="tel"
                     name="phone"
                     value={farmerProfile.phone}
-                    onChange={handleInputChange}
-                    placeholder="Enter phone number"
+                    onChange={handlePhoneChange}
+                    placeholder="Enter 10-digit mobile number"
+                    maxLength="10"
+                    className={validationErrors.phone ? 'error-input' : ''}
                   />
+                  {validationErrors.phone && (
+                    <span className="error-text">{validationErrors.phone}</span>
+                  )}
+                  <span className="help-text">Must start with 6, 7, 8, or 9</span>
                 </div>
 
                 <div className="form-group">
-                  <label>Email</label>
+                  <label>Email Address</label>
                   <input
                     type="email"
                     name="email"
                     value={farmerProfile.email}
                     onChange={handleInputChange}
-                    placeholder="Enter email address"
+                    placeholder="your.email@example.com"
+                    className={validationErrors.email ? 'error-input' : ''}
                   />
+                  {validationErrors.email && (
+                    <span className="error-text">{validationErrors.email}</span>
+                  )}
                 </div>
               </div>
 
