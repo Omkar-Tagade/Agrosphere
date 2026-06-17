@@ -9,6 +9,7 @@ import Login from './pages/Login';
 import ProtectedRoute from './components/ProtectedRoute';
 import { useAuth } from './hooks/useAuth';
 import ProfilePage from './pages/Profile';
+import Chatbot from './components/Chatbot';
 import './App.css';
 
 const App = () => {
@@ -180,6 +181,13 @@ const App = () => {
       </main>
 
       {!isAuthPage && <Footer />}
+      {!isAuthPage && (
+        <Chatbot 
+          farmerProfile={farmerProfile} 
+          language={language} 
+          navigate={setCurrentPage} 
+        />
+      )}
     </div>
   );
 };

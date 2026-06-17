@@ -5,34 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="24634c68-d290-4ed7-849b-94d331e60507" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Frontend/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Frontend/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/package.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Frontend/src/App.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/App.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Frontend/src/components/navbar.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/components/navbar.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Frontend/src/components/schemecard.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/components/schemecard.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Frontend/src/main.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/main.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Frontend/src/pages/About.css" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/pages/About.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Frontend/src/pages/About.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/pages/About.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Frontend/src/pages/contact.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/pages/contact.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Frontend/src/pages/home.css" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/pages/home.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Frontend/src/pages/home.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/pages/home.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Frontend/src/pages/scheme.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/pages/scheme.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ML-Service/app.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/ML-Service/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/ML-Service/requirements.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/code/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/config/CorsConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/config/CorsConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/controller/FarmerProfileController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/controller/FarmerProfileController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/controller/RecommendController.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/entity/FarmerProfile.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/entity/FarmerProfile.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/entity/Scheme.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/entity/Scheme.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/repo/FarmerProfileRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/repo/FarmerProfileRepository.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/repo/SchemeRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/repo/SchemeRepository.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/service/FarmerProfileService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/service/FarmerProfileService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/service/SchemeService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/service/SchemeService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/code/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/src/main/resources/application.properties" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/schemes.sql" beforeDir="false" afterPath="$PROJECT_DIR$/schemes.sql" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -113,6 +88,13 @@
     &quot;settings.editor.selected.configurable&quot;: &quot;project.propCompiler&quot;
   }
 }</component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-python-sdk-4e2b1448bda8-9a97661f3031-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-252.27397.106" />
+      </set>
+    </attachedChunks>
+  </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
       <changelist id="24634c68-d290-4ed7-849b-94d331e60507" name="Changes" comment="" />
