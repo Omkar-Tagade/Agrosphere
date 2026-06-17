@@ -24,8 +24,8 @@ public class SchemeService {
     public List<Scheme> getSchemesForFarmer(String state, String crop) {
         return schemeRepository.findAll().stream()
                 .filter(s ->
-                        s.getRegion().equalsIgnoreCase("All")
-                                || s.getRegion().toLowerCase().contains(state.toLowerCase())
+                        s.getState().equalsIgnoreCase("All")
+                                || s.getState().toLowerCase().contains(state.toLowerCase())
                 )
                 .filter(s ->
                         s.getCrops().equalsIgnoreCase("All")

@@ -5,13 +5,57 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="24634c68-d290-4ed7-849b-94d331e60507" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend/src/App.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/App.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend/src/components/navbar.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/components/navbar.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend/src/components/schemecard.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/components/schemecard.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend/src/main.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/main.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend/src/pages/About.css" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/pages/About.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend/src/pages/About.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/pages/About.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend/src/pages/contact.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/pages/contact.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend/src/pages/home.css" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/pages/home.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend/src/pages/home.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/pages/home.jsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Frontend/src/pages/scheme.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend/src/pages/scheme.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ML-Service/app.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ML-Service/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/ML-Service/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/code/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/config/CorsConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/config/CorsConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/controller/FarmerProfileController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/controller/FarmerProfileController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/controller/RecommendController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/entity/FarmerProfile.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/entity/FarmerProfile.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/entity/Scheme.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/entity/Scheme.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/repo/FarmerProfileRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/repo/FarmerProfileRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/repo/SchemeRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/repo/SchemeRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/service/FarmerProfileService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/service/FarmerProfileService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/service/SchemeService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/src/main/java/com/agrosphere/backend/service/SchemeService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/code/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/backend/code/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/schemes.sql" beforeDir="false" afterPath="$PROJECT_DIR$/schemes.sql" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="CopilotChats">
+    <option name="panelChat">
+      <chat>
+        <option name="activeSessionId" value="1c6a6169-2780-41c8-8262-2b60dfa79e3f" />
+        <option name="sessions">
+          <session>
+            <option name="chatType" value="PANEL" />
+            <option name="id" value="1c6a6169-2780-41c8-8262-2b60dfa79e3f" />
+            <option name="modeId" value="Agent" />
+            <option name="modelType" value="builtin_family" />
+            <option name="modelValue" value="auto" />
+            <option name="targetType" value="LOCAL" />
+          </session>
+        </option>
+        <option name="type" value="PANEL" />
+      </chat>
+    </option>
   </component>
   <component name="CopilotPersistence">
     <persistenceIdMap>
@@ -38,7 +82,7 @@
 }</component>
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/SWAPY8/Agrosphere.git&quot;,
+    &quot;url&quot;: &quot;https://github.com/Omkar-Tagade/Agrosphere.git&quot;,
     &quot;accountId&quot;: &quot;eb45d46d-ff58-42d1-b963-7bed000b8045&quot;
   }
 }</component>
@@ -61,6 +105,7 @@
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
     &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
     &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;D:/Project/BE_Project/Agrosphere&quot;,
     &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
     &quot;project.structure.proportion&quot;: &quot;0.15&quot;,

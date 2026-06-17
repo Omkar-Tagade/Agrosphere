@@ -9,4 +9,5 @@ import java.util.Optional;
 @Repository
 public interface FarmerProfileRepository extends JpaRepository<FarmerProfile,Long> {
     Optional<FarmerProfile> findByEmail(String email);
+    Optional<FarmerProfile> findByPhone(String phone);
 }

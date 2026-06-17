@@ -1,0 +1,44 @@
+state,cropType,landSize,age,income,category,scheme,eligible
+All,Rice,2,40,120000,OBC,PMKISAN,1
+All,Wheat,3,45,150000,General,PMFBY,1
+All,Cotton,5,50,250000,OBC,PMKSY,1
+All,Sugarcane,8,55,600000,General,SMAM,0
+All,Maize,4,38,180000,SC,NFSM,1
+All,Pulses,2,35,110000,OBC,TN-CMGIS,1
+All,Vegetables,3,42,200000,General,MIDH,1
+All,Fruits,5,48,320000,OBC,MIDH,1
+All,Oilseeds,4,39,175000,SC,PMFBY,1
+All,Tea,6,52,450000,General,KCC,1
+All,Coffee,4,41,300000,OBC,PMKISAN,1
+All,Spices,3,36,210000,General,PMFME,1
+All,Other,2,30,100000,SC,PMKISAN,1
+
+Maharashtra,Wheat,2,45,120000,OBC,PMKISAN,1
+Maharashtra,Sugarcane,10,58,900000,General,SMAM,0
+Maharashtra,Vegetables,5,47,280000,OBC,MIDH,1
+Maharashtra,Oilseeds,4,43,190000,General,PMFBY,1
+Maharashtra,Other,2,32,110000,SC,MS-SHETITL,1
+
+Punjab,Rice,5,44,250000,General,PMFBY,1
+Punjab,Wheat,7,50,500000,General,PB-BHA,1
+Punjab,Maize,4,39,170000,OBC,NFSM,1
+Punjab,Pulses,3,36,130000,SC,KCC,1
+
+Tamil Nadu,Rice,4,41,220000,OBC,TN-CMGIS,1
+Tamil Nadu,Pulses,3,35,140000,SC,TN-SHCS,1
+Tamil Nadu,Fruits,5,48,300000,General,MIDH,1
+Tamil Nadu,Coffee,4,42,260000,OBC,PMKSY,1
+
+Karnataka,Coffee,5,46,350000,OBC,KCC,1
+Karnataka,Millets,3,38,150000,ST,KA-RM,1
+Karnataka,Sugarcane,9,57,800000,General,SMAM,0
+Karnataka,Tea,4,44,240000,OBC,PMFBY,1
+
+Telangana,Cotton,6,49,330000,OBC,TS-RB,1
+Telangana,Rice,4,40,210000,General,PMFBY,1
+Telangana,Vegetables,3,35,160000,SC,PMKSY,1
+
+Kerala,Coffee,3,39,280000,OBC,PMKISAN,1
+Kerala,Spices,4,43,320000,General,PMFME,1
+Kerala,Tea,5,50,420000,OBC,KCC,1
+Kerala,Fruits,2,34,180000,SC,MIDH,1

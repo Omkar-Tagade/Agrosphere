@@ -7,8 +7,10 @@ import java.util.List;
 
 public interface SchemeRepository extends JpaRepository<Scheme, Long> {
 
-    List<Scheme> findByRegionContainingIgnoreCase(String region);
+    List<Scheme> findByStateContainingIgnoreCase(String state);
 
     List<Scheme> findByCropsContainingIgnoreCase(String crop);
+
+    //List<Scheme> findByState(String state);
 }
 

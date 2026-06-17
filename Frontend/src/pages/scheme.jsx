@@ -370,19 +370,63 @@
 // export default SchemesPage;
 // ==================== FILE: src/pages/scheme.jsx ====================
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import API from '../utils/api';
 import SchemeCard from '../components/schemecard';
 import './scheme.css';
 
-const SchemesPage = ({ farmerProfile }) => {
+const t = {
+  EN: {
+    loadingTitle: "Loading schemes...",
+    loadingDesc: "Please wait while we fetch schemes matching your profile",
+    profileIncompleteTitle: "Complete Your Profile First",
+    profileIncompleteDesc: "Please complete your farmer profile to see schemes matching your state and crop type.",
+    pleaseProvide: "Please provide:",
+    state: "State",
+    cropType: "Crop Type",
+    profileHint: "Click the profile icon (👤) at the top right to update your information.",
+    failedLoad: "Failed to Load Schemes",
+    retry: "Retry",
+    noSchemes: "No Schemes Found",
+    noSchemesDesc: "No schemes available for state and crop type combinations.",
+    stateLabel: "State:",
+    cropLabel: "Crop:",
+    headerTitle: "Schemes for Your Profile",
+    specificTitle: "Schemes for : ",
+    specificDesc: "Specifically designed for your state and crop type",
+    universalTitle: "National & General Schemes",
+    universalDesc: "Available for all states and crop types"
+  },
+  MR: {
+    loadingTitle: "योजना लोड होत आहेत...",
+    loadingDesc: "कृपया तुमच्या प्रोफाइलशी जुळणाऱ्या योजना शोधत असताना प्रतीक्षा करा",
+    profileIncompleteTitle: "आधी तुमची प्रोफाइल पूर्ण करा",
+    profileIncompleteDesc: "तुमच्या पिकासाठी व राज्यासाठी योग्य योजना पाहण्यासाठी कृपया तुमची शेतकरी प्रोफाइल पूर्ण करा.",
+    pleaseProvide: "कृपया माहिती द्या:",
+    state: "राज्य",
+    cropType: "पिकाचा प्रकार",
+    profileHint: "माहिती अपडेट करण्यासाठी उजवीकडे वरील प्रोफाइल चिन्हावर (👤) क्लिक करा.",
+    failedLoad: "योजना लोड करण्यात अक्षम",
+    retry: "पुन्हा प्रयत्न करा",
+    noSchemes: "कोणतीही योजना सापडली नाही",
+    noSchemesDesc: "निवडलेल्या राज्य आणि पिकासाठी सध्या कोणतीही योजना उपलब्ध नाही.",
+    stateLabel: "राज्य:",
+    cropLabel: "पीक:",
+    headerTitle: "तुमच्या प्रोफाइलसाठी उपलब्ध योजना",
+    specificTitle: "विशेष योजना : ",
+    specificDesc: "विशेषतः तुमच्या राज्य आणि पिकाच्या प्रकारासाठी डिझाइन केलेल्या योजना",
+    universalTitle: "राष्ट्रीय आणि सामान्य योजना",
+    universalDesc: "सर्व राज्ये आणि पिकांच्या प्रकारांसाठी उपलब्ध योजना"
+  }
+};
+
+const SchemesPage = ({ farmerProfile, language = 'EN' }) => {
+  const content = t[language] || t.EN;
+
   // State management
   const [schemes, setSchemes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // API Configuration
-  const API_BASE_URL = 'http://localhost:8084/api';
-  
   // Validate if profile is complete
   const isProfileComplete = farmerProfile?.state?.trim() && farmerProfile?.cropType?.trim();
 
@@ -401,8 +445,8 @@ const SchemesPage = ({ farmerProfile }) => {
         setLoading(true);
         setError(null);
         
-        // Make API call using Axios
-        const response = await axios.get(`${API_BASE_URL}/schemes`);
+        // Make API call using API instance (with JWT header)
+        const response = await API.get('/schemes');
         
         console.log('✅ API Response:', response.data);
         console.log(`📊 Total schemes fetched: ${response.data.length}`);
@@ -412,18 +456,11 @@ const SchemesPage = ({ farmerProfile }) => {
         
       } catch (err) {
         console.error('❌ Error fetching schemes:', err);
-        console.error('Error details:', {
-          message: err.message,
-          response: err.response?.data,
-          status: err.response?.status
-        });
-        
         setError(
           err.response?.data?.message || 
           err.message || 
           'Failed to fetch schemes from server'
         );
-        
       } finally {
         setLoading(false);
         console.log('🏁 Fetch operation completed');
@@ -431,13 +468,23 @@ const SchemesPage = ({ farmerProfile }) => {
     };
 
     fetchSchemes();
-  }, [isProfileComplete, farmerProfile?.state, farmerProfile?.cropType]); // Empty dependency array - runs once on mount
+  }, [isProfileComplete, farmerProfile?.state, farmerProfile?.cropType]);
 
-  // Filter schemes based on farmer profile (state and crop type)
-  const filteredSchemes = schemes.filter(scheme => {
-    const stateMatch = !scheme.state || scheme.state === farmerProfile.state;
-    const cropTypeMatch = (!scheme.cropType && !scheme.crop_type) || (scheme.cropType === farmerProfile.cropType) || (scheme.crop_type === farmerProfile.cropType);
-    return stateMatch && cropTypeMatch;
+  // Filter schemes into two categories
+  const allSchemes = schemes.filter(scheme => {
+    const stateMatch = scheme.state?.toLowerCase() === 'all' || scheme.state?.toLowerCase() === farmerProfile.state?.toLowerCase();
+    const cropsMatch = scheme.crops?.toLowerCase() === 'all' || scheme.crops?.toLowerCase() === farmerProfile.cropType?.toLowerCase();
+    return stateMatch && cropsMatch;
+  });
+
+  const specificSchemes = allSchemes.filter(scheme => {
+    const stateMatch = scheme.state?.toLowerCase() === farmerProfile.state?.toLowerCase();
+    const cropsMatch = scheme.crops?.toLowerCase() === farmerProfile.cropType?.toLowerCase();
+    return stateMatch || cropsMatch;
+  });
+
+  const universalSchemes = allSchemes.filter(scheme => {
+    return (scheme.state?.toLowerCase() === 'all' || scheme.crops?.toLowerCase() === 'all');
   });
 
   // Render loading state
@@ -447,8 +494,8 @@ const SchemesPage = ({ farmerProfile }) => {
         <div className="schemes-container">
           <div className="loading-state">
             <div className="spinner"></div>
-            <h2>Loading schemes...</h2>
-            <p>Please wait while we fetch schemes matching your profile</p>
+            <h2>{content.loadingTitle}</h2>
+            <p>{content.loadingDesc}</p>
           </div>
         </div>
       </div>
@@ -462,16 +509,16 @@ const SchemesPage = ({ farmerProfile }) => {
         <div className="schemes-container">
           <div className="profile-incomplete-state">
             <div className="incomplete-icon">👤</div>
-            <h2>Complete Your Profile First</h2>
-            <p>Please complete your farmer profile to see schemes matching your state and crop type.</p>
+            <h2>{content.profileIncompleteTitle}</h2>
+            <p>{content.profileIncompleteDesc}</p>
             <div className="required-fields">
-              <h4>Please provide:</h4>
+              <h4>{content.pleaseProvide}</h4>
               <ul>
-                {!farmerProfile?.state?.trim() && <li>✓ State</li>}
-                {!farmerProfile?.cropType?.trim() && <li>✓ Crop Type</li>}
+                {!farmerProfile?.state?.trim() && <li>✓ {content.state}</li>}
+                {!farmerProfile?.cropType?.trim() && <li>✓ {content.cropType}</li>}
               </ul>
             </div>
-            <p className="hint-text">Click the profile icon (👤) at the top right to update your information.</p>
+            <p className="hint-text">{content.profileHint}</p>
           </div>
         </div>
       </div>
@@ -485,13 +532,13 @@ const SchemesPage = ({ farmerProfile }) => {
         <div className="schemes-container">
           <div className="error-state">
             <div className="error-icon">⚠️</div>
-            <h2>Failed to Load Schemes</h2>
+            <h2>{content.failedLoad}</h2>
             <p className="error-message">{error}</p>
             <button 
               className="retry-button"
               onClick={() => window.location.reload()}
             >
-              Retry
+              {content.retry}
             </button>
           </div>
         </div>
@@ -500,18 +547,18 @@ const SchemesPage = ({ farmerProfile }) => {
   }
 
   // Render empty state
-  if (filteredSchemes.length === 0) {
+  if (allSchemes.length === 0) {
     return (
       <div className="schemes-page">
         <div className="schemes-container">
           <div className="profile-info-bar">
-            <span className="info-item">📍 State: {farmerProfile.state}</span>
-            <span className="info-item">🌾 Crop: {farmerProfile.cropType}</span>
+            <span className="info-item">📍 {content.stateLabel} {farmerProfile.state}</span>
+            <span className="info-item">🌾 {content.cropLabel} {farmerProfile.cropType}</span>
           </div>
           <div className="empty-state">
             <div className="empty-icon">📭</div>
-            <h2>No Schemes Found</h2>
-            <p>No schemes available for {farmerProfile.state} and {farmerProfile.cropType} combinations.</p>
+            <h2>{content.noSchemes}</h2>
+            <p>{content.noSchemesDesc}</p>
           </div>
         </div>
       </div>
@@ -523,22 +570,46 @@ const SchemesPage = ({ farmerProfile }) => {
     <div className="schemes-page">
       <div className="schemes-container">
         <div className="schemes-header">
-          <h1>Schemes for Your Profile</h1>
+          <h1>{content.headerTitle}</h1>
           <div className="profile-info-bar">
-            <span className="info-item">📍 State: <strong>{farmerProfile.state}</strong></span>
-            <span className="info-item">🌾 Crop: <strong>{farmerProfile.cropType}</strong></span>
+            <span className="info-item">📍 {content.stateLabel} <strong>{farmerProfile.state}</strong></span>
+            <span className="info-item">🌾 {content.cropLabel} <strong>{farmerProfile.cropType}</strong></span>
           </div>
-          
         </div>
 
-        <div className="schemes-grid">
-          {filteredSchemes.slice(0, 7).map((scheme) => (
-            <SchemeCard 
-              key={scheme.id} 
-              scheme={scheme} 
-            />
-          ))}
-        </div>
+        {/* Specific Schemes Section */}
+        {specificSchemes.length > 0 && (
+          <div className="schemes-section">
+            <h2 className="section-title">{content.specificTitle} {farmerProfile.state} - {farmerProfile.cropType}</h2>
+            <p className="section-subtitle">{content.specificDesc}</p>
+            <div className="schemes-grid">
+              {specificSchemes.map((scheme) => (
+                <SchemeCard
+                  key={scheme.id}
+                  scheme={scheme}
+                  language={language}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Universal Schemes Section */}
+        {universalSchemes.length > 0 && (
+          <div className="schemes-section">
+            <h2 className="section-title">{content.universalTitle}</h2>
+            <p className="section-subtitle">{content.universalDesc}</p>
+            <div className="schemes-grid">
+              {universalSchemes.map((scheme) => (
+                <SchemeCard
+                  key={scheme.id}
+                  scheme={scheme}
+                  language={language}
+                />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

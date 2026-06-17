@@ -41,7 +41,7 @@ public class Scheme {
     private String ministry;
 
     // Maharashtra,All OR All
-    private String region;
+    private String state;
 
     // Wheat,Rice,All
     private String crops;
