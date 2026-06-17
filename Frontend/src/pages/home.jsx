@@ -104,6 +104,8 @@ const getDummyMandiRates = () => {
   ];
 };
 
+import { fetchReliableMandiRates } from '../utils/mandiService';
+
 const HomePage = ({ setCurrentPage, language = 'EN', farmerProfile }) => {
   const content = t[language] || t.EN;
   const [recommendations, setRecommendations] = useState([]);
@@ -117,6 +119,7 @@ const HomePage = ({ setCurrentPage, language = 'EN', farmerProfile }) => {
   const [mandiRates, setMandiRates] = useState([]);
   const [mandiLoading, setMandiLoading] = useState(true);
   const [searchCrop, setSearchCrop] = useState('');
+  const [isFallback, setIsFallback] = useState(false);
 
   useEffect(() => {
     // 1. Fetch Weather
@@ -150,42 +153,37 @@ const HomePage = ({ setCurrentPage, language = 'EN', farmerProfile }) => {
       }
     };
 
-    // 2. Fetch Mandi Rates
-    const fetchMandiRates = async () => {
+    fetchWeather();
+  }, [farmerProfile?.state, language]);
+
+  // Mandi API Effect with Debounce
+  useEffect(() => {
+    const fetchMandiData = async () => {
       setMandiLoading(true);
       try {
-        // Try public data.gov.in API with standard public key
-        const res = await fetch('https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?api-key=579b464db66ec23bdd000001cdd3946e44ce4aad7209ff7b23ac571b&format=json&limit=20');
-        const data = await res.json();
-        if (data && data.records && data.records.length > 0) {
-          setMandiRates(data.records);
-        } else {
-          setMandiRates(getDummyMandiRates());
-        }
+        const response = await fetchReliableMandiRates(searchCrop);
+        setMandiRates(response.data || []);
+        setIsFallback(response.isFallback);
       } catch (err) {
         console.error("Error fetching Mandi rates:", err);
-        setMandiRates(getDummyMandiRates());
+        setMandiRates([]);
       } finally {
         setMandiLoading(false);
       }
     };
 
-    fetchWeather();
-    fetchMandiRates();
-  }, [farmerProfile?.state, language]);
+    const delayDebounceFn = setTimeout(() => {
+      fetchMandiData();
+    }, 400);
 
-  const filteredMandiRates = mandiRates.filter(rate => 
-    rate.commodity.toLowerCase().includes(searchCrop.toLowerCase())
-  );
-  
-  // Keep only default crops if search is empty
-  const defaultCrops = ['Wheat', 'Rice', 'Sugarcane', 'Cotton', 'Maize', 'Paddy(Dhan)'];
-  const displayRates = searchCrop.length > 0 
-    ? filteredMandiRates 
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchCrop]);
+
+  // Ensure default crops are shown when no search query
+  const defaultCrops = ['Wheat', 'Rice', 'Sugarcane', 'Cotton', 'Maize', 'Paddy'];
+  const finalDisplayRates = searchCrop.trim().length > 0
+    ? mandiRates
     : mandiRates.filter(rate => defaultCrops.some(c => rate.commodity.toLowerCase().includes(c.toLowerCase()))).slice(0, 4);
-
-  // If even default filtering results in empty (e.g. live API gave obscure items), just show first 4.
-  const finalDisplayRates = displayRates.length > 0 ? displayRates : mandiRates.slice(0, 4);
 
   return (
     <div className="home-page">
@@ -245,13 +243,21 @@ const HomePage = ({ setCurrentPage, language = 'EN', farmerProfile }) => {
             
             <input 
               type="text" 
-              placeholder={language === 'EN' ? "Search other crops..." : "इतर पिके शोधा..."}
+              placeholder={language === 'EN' ? "Search any crop (e.g., Wheat, Onion, Soybean)..." : "कोणतेही पीक शोधा (उदा. गहू, कांदा, सोयाबीन)..."}
               value={searchCrop}
               onChange={(e) => setSearchCrop(e.target.value)}
               style={{ width: '100%', padding: '0.6rem 1rem', marginBottom: '1rem', borderRadius: '6px', border: '1px solid #d1d5db', fontSize: '0.95rem' }}
             />
 
-            <div className="mandi-grid" style={{ maxHeight: '200px', overflowY: 'auto', paddingRight: '0.5rem' }}>
+            {isFallback && searchCrop.trim().length > 0 && !mandiLoading && (
+              <div style={{ marginBottom: '1rem', padding: '0.75rem', backgroundColor: '#fff3cd', color: '#856404', borderRadius: '6px', fontSize: '0.9rem', border: '1px solid #ffeeba' }}>
+                {language === 'EN' 
+                  ? `We couldn't find exact match for "${searchCrop}". Here are some similar crops:`
+                  : `आम्हाला "${searchCrop}" साठी अचूक माहिती मिळाली नाही. येथे काही समान पिके आहेत:`}
+              </div>
+            )}
+
+            <div className="mandi-grid" style={{ maxHeight: '350px', overflowY: 'auto', paddingRight: '0.5rem' }}>
               {mandiLoading ? (
                 <div style={{ padding: '1rem', textAlign: 'center', color: '#666', gridColumn: '1 / -1' }}>Loading live rates...</div>
               ) : finalDisplayRates.length > 0 ? (
@@ -270,7 +276,9 @@ const HomePage = ({ setCurrentPage, language = 'EN', farmerProfile }) => {
                   </div>
                 ))
               ) : (
-                <div style={{ padding: '1rem', textAlign: 'center', color: '#666', gridColumn: '1 / -1' }}>No crops found</div>
+                <div style={{ padding: '1rem', textAlign: 'center', color: '#666', gridColumn: '1 / -1' }}>
+                   {language === 'EN' ? "No crops found. Try searching for something else." : "कोणतेही पीक सापडले नाही. कृपया दुसरे काहीतरी शोधून पहा."}
+                </div>
               )}
             </div>
           </div>

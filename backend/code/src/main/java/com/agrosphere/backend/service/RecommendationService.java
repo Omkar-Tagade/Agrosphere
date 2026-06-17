@@ -77,34 +77,28 @@ public class RecommendationService {
                 );
 
                 /*
-                 * ===== STRICT STATE FILTER =====
-                 * Allow:
-                 * - Exact farmer state
-                 * - All India schemes
+                 * ===== STRICT CONSTRAINT FILTERS =====
                  */
-                boolean stateMatch =
-                        scheme.getState().equalsIgnoreCase("All")
-                                || scheme.getState()
-                                .equalsIgnoreCase(farmer.getState());
+                boolean stateMatch = scheme.getState().equalsIgnoreCase("All")
+                        || scheme.getState().equalsIgnoreCase(farmer.getState());
 
-                /*
-                 * ===== STRICT CROP FILTER =====
-                 * Allow:
-                 * - All crop schemes
-                 * - Exact crop match
-                 */
-                boolean cropMatch =
-                        scheme.getCrops().equalsIgnoreCase("All")
-                                || scheme.getCrops()
-                                .toLowerCase()
-                                .contains(
-                                        farmer.getCropType().toLowerCase()
-                                );
+                boolean cropMatch = scheme.getCrops().equalsIgnoreCase("All")
+                        || scheme.getCrops().toLowerCase().contains(farmer.getCropType().toLowerCase());
+
+                boolean ageMatch = (scheme.getMinAge() == null || farmer.getAge() >= scheme.getMinAge())
+                        && (scheme.getMaxAge() == null || farmer.getAge() <= scheme.getMaxAge());
+
+                boolean incomeMatch = scheme.getMaxIncome() == null || farmer.getIncome() <= scheme.getMaxIncome();
+
+                boolean landSizeMatch = scheme.getMaxLandSize() == null || farmer.getLandSize() <= scheme.getMaxLandSize();
+
+                boolean categoryMatch = scheme.getCategories() == null 
+                        || scheme.getCategories().equalsIgnoreCase("All")
+                        || scheme.getCategories().contains(farmer.getCategory());
 
                 log.info(
-                        "🌍 State Match: {} | 🌾 Crop Match: {}",
-                        stateMatch,
-                        cropMatch
+                        "🌍 State: {} | 🌾 Crop: {} | 👤 Age: {} | 💰 Income: {} | 🏞️ Land: {} | 🏷️ Category: {}",
+                        stateMatch, cropMatch, ageMatch, incomeMatch, landSizeMatch, categoryMatch
                 );
 
                 /*
@@ -113,14 +107,39 @@ public class RecommendationService {
                 if (eligible == 1
                         && probability >= 0.50
                         && stateMatch
-                        && cropMatch) {
+                        && cropMatch
+                        && ageMatch
+                        && incomeMatch
+                        && landSizeMatch
+                        && categoryMatch) {
+
+                    // Generate a dynamic reason based on the matched traits
+                    StringBuilder reasonBuilder = new StringBuilder();
+                    reasonBuilder.append("Highly recommended for ").append(farmer.getCategory()).append(" farmers ");
+                    if (!scheme.getState().equalsIgnoreCase("All")) {
+                        reasonBuilder.append("in ").append(farmer.getState()).append(" ");
+                    } else {
+                        reasonBuilder.append("across India ");
+                    }
+                    if (!scheme.getCrops().equalsIgnoreCase("All")) {
+                        reasonBuilder.append("cultivating ").append(farmer.getCropType()).append(". ");
+                    } else {
+                        reasonBuilder.append("for any crop type. ");
+                    }
+                    if (scheme.getMaxLandSize() != null && scheme.getMaxLandSize() <= 10.0) {
+                        reasonBuilder.append("Ideal for small/marginal landholders (you have ").append(farmer.getLandSize()).append(" acres). ");
+                    }
+                    if (scheme.getMaxIncome() != null && scheme.getMaxIncome() < 1000000.0) {
+                         reasonBuilder.append("Meets the income criteria for this scheme.");
+                    }
 
                     RecommendationResponse response =
                             new RecommendationResponse(
                                     scheme,
                                     eligible,
                                     probability,
-                                    cluster
+                                    cluster,
+                                    reasonBuilder.toString().trim()
                             );
 
                     recommendations.add(response);

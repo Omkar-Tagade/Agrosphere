@@ -46,6 +46,18 @@ public class Scheme {
     // Wheat,Rice,All
     private String crops;
 
+    // Hard eligibility constraints for accurate recommendation
+    private Integer minAge;
+    
+    private Integer maxAge;
+    
+    private Double maxIncome;
+    
+    private Double maxLandSize; // in hectares
+    
+    // Comma-separated list of allowed categories (e.g., "SC,ST", "General", "All")
+    private String categories;
+
     // Online / Offline / Both
     private String applicationMode;
 

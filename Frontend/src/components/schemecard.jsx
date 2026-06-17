@@ -357,30 +357,36 @@ const SchemeCard = ({ scheme, language = 'EN' }) => {
   const ui = {
     EN: {
       learnMore: "Learn More →",
+      applyNow: "Apply Now",
       close: "Close",
       desc: "Description:",
       elig: "Eligibility:",
       bene: "Benefits:",
       docs: "Documentation:",
-      link: "Official Scheme Link →"
+      link: "Official Scheme Link →",
+      whyRec: "Why Recommended?"
     },
     MR: {
       learnMore: "अधिक माहिती →",
+      applyNow: "आता अर्ज करा",
       close: "बंद करा",
       desc: "वर्णन:",
       elig: "पात्रता:",
       bene: "लाभ/फायदे:",
       docs: "आवश्यक कागदपत्रे:",
-      link: "अधिकृत योजना लिंक →"
+      link: "अधिकृत योजना लिंक →",
+      whyRec: "का शिफारस केली आहे?"
     }
   }[language] || {
     learnMore: "Learn More →",
+    applyNow: "Apply Now",
     close: "Close",
     desc: "Description:",
     elig: "Eligibility:",
     bene: "Benefits:",
     docs: "Documentation:",
-    link: "Official Scheme Link →"
+    link: "Official Scheme Link →",
+    whyRec: "Why Recommended?"
   };
 
   return (
@@ -394,13 +400,26 @@ const SchemeCard = ({ scheme, language = 'EN' }) => {
         {/* BODY */}
         <div className="scheme-body">
           <p>{description}</p>
+          
+          {/* Reason Badge */}
+          {scheme.reason && (
+             <div style={{ marginTop: '1rem', padding: '0.75rem', backgroundColor: '#ecfdf5', borderLeft: '4px solid #10b981', borderRadius: '4px' }}>
+                <strong style={{ color: '#065f46', fontSize: '0.9rem', display: 'block', marginBottom: '0.25rem' }}>{ui.whyRec}</strong>
+                <span style={{ color: '#047857', fontSize: '0.85rem' }}>{scheme.reason}</span>
+             </div>
+          )}
         </div>
 
         {/* FOOTER */}
-        <div className="scheme-footer">
-          <button onClick={() => setShowModal(true)}>
+        <div className="scheme-footer" style={{ display: 'flex', gap: '0.5rem' }}>
+          <button onClick={() => setShowModal(true)} style={{ flex: 1 }}>
             {ui.learnMore}
           </button>
+          {apply_link && (
+            <a href={apply_link} target="_blank" rel="noreferrer" style={{ flex: 1, textAlign: 'center', backgroundColor: '#059669', color: 'white', textDecoration: 'none', padding: '0.75rem', borderRadius: '8px', fontWeight: 'bold' }}>
+               {ui.applyNow}
+            </a>
+          )}
         </div>
       </div>
 
@@ -415,6 +434,10 @@ const SchemeCard = ({ scheme, language = 'EN' }) => {
             <div className="modal-body">
               <p><strong>{ui.desc}</strong> {description}</p>
 
+              {scheme.reason && (
+                 <p><strong>{ui.whyRec}</strong> {scheme.reason}</p>
+              )}
+
               {eligibility && (
                 <p><strong>{ui.elig}</strong> {eligibility}</p>
               )}
@@ -428,8 +451,8 @@ const SchemeCard = ({ scheme, language = 'EN' }) => {
               )}
 
               {apply_link && (
-                <a href={apply_link} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: '1rem', color: '#10b981', fontWeight: '600', textDecoration: 'none' }}>
-                  {ui.link}
+                <a href={apply_link} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: '1rem', padding: '0.75rem 1.5rem', backgroundColor: '#10b981', color: 'white', borderRadius: '8px', fontWeight: 'bold', textDecoration: 'none', textAlign: 'center' }}>
+                  {ui.applyNow}
                 </a>
               )}
             </div>

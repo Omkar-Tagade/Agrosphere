@@ -16,4 +16,6 @@ public class RecommendationResponse {
     private double probability;
 
     private int cluster;
+
+    private String reason;
 }
