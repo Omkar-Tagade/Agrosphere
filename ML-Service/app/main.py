@@ -42,10 +42,6 @@ def predict(data: dict):
             category_val = "General"
         category = encoders["category"].transform([category_val])[0]
 
-        scheme_val = data.get("scheme", "PMKISAN")
-        if scheme_val not in encoders["scheme"].classes_:
-            scheme_val = "PMKISAN"
-        scheme = encoders["scheme"].transform([scheme_val])[0]
 
         # Logistic Regression input
         prediction_input = pd.DataFrame([[
@@ -54,16 +50,14 @@ def predict(data: dict):
             float(data.get("landSize", 0.0)),
             float(data.get("age", 40)),
             float(data.get("income", 100000)),
-            category,
-            scheme
+            category
         ]], columns=[
             "state",
             "cropType",
             "landSize",
             "age",
             "income",
-            "category",
-            "scheme"
+            "category"
         ])
 
         # Prediction

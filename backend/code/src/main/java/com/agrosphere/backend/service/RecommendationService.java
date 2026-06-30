@@ -37,8 +37,11 @@ public class RecommendationService {
 
         log.info("🎯 Getting recommendations for: {}", farmer.getName());
 
-        // Fetch all schemes
-        List<Scheme> allSchemes = schemeRepository.findAll();
+        // Fetch matching schemes directly from DB
+        List<Scheme> allSchemes = schemeRepository.findCandidateSchemes(
+                farmer.getState(),
+                farmer.getCropType()
+        );
 
         // Final recommendation list
         List<RecommendationResponse> recommendations =
@@ -48,43 +51,22 @@ public class RecommendationService {
         for (Scheme scheme : allSchemes) {
 
             try {
+                // Determine Priorities for Hybrid ML decision
+                boolean isExactState = scheme.getState() != null && scheme.getState().equalsIgnoreCase(farmer.getState());
+                boolean isUniversalState = scheme.getState() != null && scheme.getState().equalsIgnoreCase("All");
+                
+                boolean isExactCrop = scheme.getCrops() != null && scheme.getCrops().equalsIgnoreCase(farmer.getCropType());
+                boolean isUniversalCrop = scheme.getCrops() == null || scheme.getCrops().isBlank() || scheme.getCrops().equalsIgnoreCase("All");
+
+                int priorityLevel = 5;
+                if (isExactState && isExactCrop) priorityLevel = 1;
+                else if (isExactState && isUniversalCrop) priorityLevel = 2;
+                else if (isUniversalState && isExactCrop) priorityLevel = 3;
+                else if (isUniversalState && isUniversalCrop) priorityLevel = 4;
 
                 /*
-                 * ===== CALL ML SERVICE =====
+                 * ===== DEMOGRAPHIC FILTERS =====
                  */
-                Map<String, Object> prediction =
-                        mlService.getPrediction(
-                                farmer,
-                                scheme.getSchemeCode()
-                        );
-
-                // Extract prediction data
-                int eligible =
-                        ((Number) prediction.get("eligible")).intValue();
-
-                double probability =
-                        ((Number) prediction.get("probability")).doubleValue();
-
-                int cluster =
-                        ((Number) prediction.get("cluster")).intValue();
-
-                log.info(
-                        "📊 Scheme: {} | Eligible: {} | Probability: {} | Cluster: {}",
-                        scheme.getTitle(),
-                        eligible,
-                        probability,
-                        cluster
-                );
-
-                /*
-                 * ===== STRICT CONSTRAINT FILTERS =====
-                 */
-                boolean stateMatch = scheme.getState().equalsIgnoreCase("All")
-                        || scheme.getState().equalsIgnoreCase(farmer.getState());
-
-                boolean cropMatch = scheme.getCrops().equalsIgnoreCase("All")
-                        || scheme.getCrops().toLowerCase().contains(farmer.getCropType().toLowerCase());
-
                 boolean ageMatch = (scheme.getMinAge() == null || farmer.getAge() >= scheme.getMinAge())
                         && (scheme.getMaxAge() == null || farmer.getAge() <= scheme.getMaxAge());
 
@@ -92,178 +74,107 @@ public class RecommendationService {
 
                 boolean landSizeMatch = scheme.getMaxLandSize() == null || farmer.getLandSize() <= scheme.getMaxLandSize();
 
-                boolean categoryMatch = scheme.getCategories() == null 
-                        || scheme.getCategories().equalsIgnoreCase("All")
-                        || scheme.getCategories().contains(farmer.getCategory());
+                boolean categoryMatch = true;
+
+                if ("OBC".equalsIgnoreCase(farmer.getCategory())) {
+                    categoryMatch = Boolean.TRUE.equals(scheme.getObcEligible());
+                } else if ("SC".equalsIgnoreCase(farmer.getCategory())) {
+                    categoryMatch = Boolean.TRUE.equals(scheme.getScEligible());
+                } else if ("ST".equalsIgnoreCase(farmer.getCategory())) {
+                    categoryMatch = Boolean.TRUE.equals(scheme.getStEligible());
+                } else {
+                    categoryMatch = Boolean.TRUE.equals(scheme.getGeneralEligible());
+                }
+                
+                // Allow general-purpose schemes to bypass category strictness if they are universal
+                if (!categoryMatch && priorityLevel == 4) {
+                    categoryMatch = true;
+                }
+
+                // IF IT DOES NOT MATCH BASICS, SKIP
+                if (!ageMatch || !incomeMatch || !landSizeMatch || !categoryMatch) {
+                    continue;
+                }
 
                 log.info(
-                        "🌍 State: {} | 🌾 Crop: {} | 👤 Age: {} | 💰 Income: {} | 🏞️ Land: {} | 🏷️ Category: {}",
-                        stateMatch, cropMatch, ageMatch, incomeMatch, landSizeMatch, categoryMatch
+                        "✅ Scheme Passed Filter: {} (Priority {})",
+                        scheme.getTitle(),
+                        priorityLevel
                 );
 
                 /*
-                 * ===== FINAL FILTER =====
+                 * ===== HYBRID ML CALL =====
+                 * Only call ML for highly specific schemes to save HTTP latency
                  */
-                if (eligible == 1
-                        && probability >= 0.50
-                        && stateMatch
-                        && cropMatch
-                        && ageMatch
-                        && incomeMatch
-                        && landSizeMatch
-                        && categoryMatch) {
+                int eligible = 1;
+                double probability = 0.75; // Default good probability for general schemes
+                int cluster = priorityLevel; // Store priority in cluster for sorting
 
-                    // Generate a dynamic reason based on the matched traits
+                if (priorityLevel == 1 || priorityLevel == 3) {
+                    Map<String, Object> prediction =
+                            mlService.getPrediction(farmer, scheme.getTitle());
+                    
+                    eligible = ((Number) prediction.get("eligible")).intValue();
+                    probability = ((Number) prediction.get("probability")).doubleValue();
+                }
+
+                /*
+                 * ===== FINAL DECISION =====
+                 */
+                if (eligible == 1 && probability >= 0.50) {
+
                     StringBuilder reasonBuilder = new StringBuilder();
-                    reasonBuilder.append("Highly recommended for ").append(farmer.getCategory()).append(" farmers ");
-                    if (!scheme.getState().equalsIgnoreCase("All")) {
-                        reasonBuilder.append("in ").append(farmer.getState()).append(" ");
-                    } else {
-                        reasonBuilder.append("across India ");
+                    if (isExactState) {
+                        reasonBuilder.append("Recommended because your state is ").append(farmer.getState()).append(". ");
                     }
-                    if (!scheme.getCrops().equalsIgnoreCase("All")) {
-                        reasonBuilder.append("cultivating ").append(farmer.getCropType()).append(". ");
-                    } else {
-                        reasonBuilder.append("for any crop type. ");
+                    if (isExactCrop) {
+                        reasonBuilder.append("Recommended for ").append(farmer.getCropType()).append(" farmers. ");
                     }
-                    if (scheme.getMaxLandSize() != null && scheme.getMaxLandSize() <= 10.0) {
-                        reasonBuilder.append("Ideal for small/marginal landholders (you have ").append(farmer.getLandSize()).append(" acres). ");
+                    if (isUniversalState && isUniversalCrop) {
+                        reasonBuilder.append("Applicable to all farmers. ");
                     }
-                    if (scheme.getMaxIncome() != null && scheme.getMaxIncome() < 1000000.0) {
-                         reasonBuilder.append("Meets the income criteria for this scheme.");
+                    if (scheme.getMaxLandSize() != null) {
+                        reasonBuilder.append("Eligible based on your land size. ");
+                    }
+                    if (!isUniversalState && !isUniversalCrop && reasonBuilder.length() < 100) {
+                        reasonBuilder.append("Eligible for your farmer category. ");
+                    }
+                    
+                    if (reasonBuilder.length() == 0) {
+                        reasonBuilder.append("Eligible based on your demographic profile. ");
                     }
 
                     RecommendationResponse response =
                             new RecommendationResponse(
                                     scheme,
-                                    eligible,
+                                    eligible, 
                                     probability,
-                                    cluster,
+                                    cluster, // this holds priorityLevel
                                     reasonBuilder.toString().trim()
                             );
 
                     recommendations.add(response);
-
-                    log.info(
-                            "✅ Added scheme: {}",
-                            scheme.getTitle()
-                    );
                 }
 
             } catch (Exception e) {
-
-                log.error(
-                        "❌ Error processing scheme {} : {}",
-                        scheme.getTitle(),
-                        e.getMessage()
-                );
+                log.error("❌ Error processing scheme {} : {}", scheme.getTitle(), e.getMessage());
             }
         }
 
         /*
-         * ===== PRODUCTION-GRADE RANKING =====
-         *
-         * Priority:
-         * 1. Exact State Match
-         * 2. Exact Crop Match
-         * 3. Central Schemes
-         * 4. Higher ML Probability
-         * 5. Cluster Bonus
+         * ===== PRIORITY-BASED RANKING =====
          */
         recommendations.sort((a, b) -> {
-
-            String farmerState =
-                    farmer.getState().toLowerCase();
-
-            String farmerCrop =
-                    farmer.getCropType().toLowerCase();
-
-            /*
-             * ===== SCORE A =====
-             */
-            int scoreA = 0;
-
-            // STATE PRIORITY
-            if (a.getScheme().getState()
-                    .equalsIgnoreCase(farmer.getState())) {
-
-                scoreA += 100;
-
-            } else if (a.getScheme().getState()
-                    .equalsIgnoreCase("All")) {
-
-                scoreA += 50;
+            int priorityA = a.getCluster(); // We stored priority in cluster
+            int priorityB = b.getCluster();
+            
+            // Lower priority number is better (1 is best)
+            if (priorityA != priorityB) {
+                return Integer.compare(priorityA, priorityB);
             }
-
-            // CROP PRIORITY
-            if (a.getScheme().getCrops()
-                    .equalsIgnoreCase("All")) {
-
-                scoreA += 20;
-
-            } else if (a.getScheme().getCrops()
-                    .toLowerCase()
-                    .contains(farmerCrop)) {
-
-                scoreA += 40;
-            }
-
-            // ML PROBABILITY
-            scoreA += (int) (a.getProbability() * 100);
-
-            // CLUSTER BONUS
-            if (a.getCluster() == 0) {
-                scoreA += 10;
-            }
-
-            /*
-             * ===== SCORE B =====
-             */
-            int scoreB = 0;
-
-            // STATE PRIORITY
-            if (b.getScheme().getState()
-                    .equalsIgnoreCase(farmer.getState())) {
-
-                scoreB += 100;
-
-            } else if (b.getScheme().getState()
-                    .equalsIgnoreCase("All")) {
-
-                scoreB += 50;
-            }
-
-            // CROP PRIORITY
-            if (b.getScheme().getCrops()
-                    .equalsIgnoreCase("All")) {
-
-                scoreB += 20;
-
-            } else if (b.getScheme().getCrops()
-                    .toLowerCase()
-                    .contains(farmerCrop)) {
-
-                scoreB += 40;
-            }
-
-            // ML PROBABILITY
-            scoreB += (int) (b.getProbability() * 100);
-
-            // CLUSTER BONUS
-            if (b.getCluster() == 0) {
-                scoreB += 10;
-            }
-
-            log.info(
-                    "📈 Ranking -> {} : {} | {} : {}",
-                    a.getScheme().getTitle(),
-                    scoreA,
-                    b.getScheme().getTitle(),
-                    scoreB
-            );
-
-            // DESCENDING SORT
-            return Integer.compare(scoreB, scoreA);
+            
+            // If same priority, sort by ML probability
+            return Double.compare(b.getProbability(), a.getProbability());
         });
 
         log.info(
@@ -275,7 +186,7 @@ public class RecommendationService {
          * ===== RETURN TOP 5 =====
          */
         return recommendations.stream()
-                .limit(10)
+                .limit(20)
                 .toList();
     }
 }

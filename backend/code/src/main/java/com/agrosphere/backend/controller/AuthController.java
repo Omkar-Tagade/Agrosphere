@@ -82,12 +82,12 @@ public class AuthController {
         farmer.setName(request.getName());
         farmer.setPhone(request.getPhone());
         farmer.setEmail(request.getEmail());
-        farmer.setState(null);
-        farmer.setLandSize(null);
-        farmer.setCropType(null);
-        farmer.setAge(null);
-        farmer.setIncome(null);
-        farmer.setCategory(null);
+        farmer.setState("Not specified");
+        farmer.setLandSize(0.0);
+        farmer.setCropType("Not specified");
+        farmer.setAge(0);
+        farmer.setIncome(0.0);
+        farmer.setCategory("Not specified");
         farmer.setProfileCompleted(false);
 
         FarmerProfile saved = farmerService.registerFarmer(farmer);

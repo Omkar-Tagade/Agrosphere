@@ -22,6 +22,12 @@ public class Scheme {
     @Column(unique = true)
     private String schemeCode;
 
+    @Column(unique = true)
+    private String mySchemeId;
+
+    @Column(unique = true)
+    private String slug;
+
     private String title;
 
     @Column(columnDefinition = "TEXT")
@@ -39,6 +45,8 @@ public class Scheme {
 
     // Ministry name
     private String ministry;
+
+    private String implementingAgency;
 
     // Maharashtra,All OR All
     private String state;
@@ -65,9 +73,23 @@ public class Scheme {
     private String documents_required;
 
     // Official application URL
+    @Column(columnDefinition = "TEXT")
+    private String officialWebsite;
+
+    @Column(columnDefinition = "TEXT")
+    private String guidelineUrl;
+
+    @Column(columnDefinition = "TEXT")
     private String apply_link;
 
+    private LocalDateTime lastSynced;
+
     private Boolean active = true;
+
+    private Boolean generalEligible;
+    private Boolean obcEligible;
+    private Boolean scEligible;
+    private Boolean stEligible;
 
     private LocalDateTime createdAt = LocalDateTime.now();
 }

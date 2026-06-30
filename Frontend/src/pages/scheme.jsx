@@ -446,13 +446,24 @@ const SchemesPage = ({ farmerProfile, language = 'EN' }) => {
         setError(null);
         
         // Make API call using API instance (with JWT header)
-        const response = await API.get('/schemes');
+        const response = await API.post('/recommendations', {
+          ...farmerProfile,
+          profileCompleted: true
+        });
         
         console.log('✅ API Response:', response.data);
         console.log(`📊 Total schemes fetched: ${response.data.length}`);
         
-        // Store schemes in state
-        setSchemes(response.data);
+        // Map the backend response to unwrap the nested scheme object 
+        // and attach the ML reason so the SchemeCard can render it properly
+        const mappedSchemes = response.data.map(res => ({
+          ...res.scheme,
+          reason: res.reason,
+          probability: res.probability
+        }));
+        
+        // Store unwrapped schemes in state
+        setSchemes(mappedSchemes);
         
       } catch (err) {
         console.error('❌ Error fetching schemes:', err);
@@ -470,7 +481,7 @@ const SchemesPage = ({ farmerProfile, language = 'EN' }) => {
     fetchSchemes();
   }, [isProfileComplete, farmerProfile?.state, farmerProfile?.cropType]);
 
-  // Filter schemes into two categories
+  // Filter schemes into two categories (now working correctly since object is flattened)
   const allSchemes = schemes.filter(scheme => {
     const stateMatch = scheme.state?.toLowerCase() === 'all' || scheme.state?.toLowerCase() === farmerProfile.state?.toLowerCase();
     const cropsMatch = scheme.crops?.toLowerCase() === 'all' || scheme.crops?.toLowerCase() === farmerProfile.cropType?.toLowerCase();

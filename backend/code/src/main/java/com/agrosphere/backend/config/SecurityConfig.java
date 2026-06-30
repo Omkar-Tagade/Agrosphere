@@ -38,6 +38,10 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/farmer/signup").permitAll()
+                    .requestMatchers("/api/schemes/sync").permitAll()
+                    .requestMatchers("/api/schemes/sync-details").permitAll()
+                    .requestMatchers("/test/**").permitAll()
+                    .requestMatchers("/error").permitAll()
                     .requestMatchers(
                             "/swagger-ui.html",
                             "/swagger-ui/**",

@@ -1,6 +1,7 @@
 package com.agrosphere.backend.controller;
 
 import com.agrosphere.backend.entity.Scheme;
+import com.agrosphere.backend.service.MySchemeSyncService;
 import com.agrosphere.backend.service.SchemeService;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,8 +14,14 @@ public class SchemeController {
 
     private final SchemeService schemeService;
 
-    public SchemeController(SchemeService schemeService) {
+    private final MySchemeSyncService mySchemeSyncService;
+
+    public SchemeController(
+            SchemeService schemeService,
+            MySchemeSyncService mySchemeSyncService) {
+
         this.schemeService = schemeService;
+        this.mySchemeSyncService = mySchemeSyncService;
     }
 
     // 1️⃣ Get all schemes
@@ -30,5 +37,15 @@ public class SchemeController {
             @RequestParam String crop
     ) {
         return schemeService.getSchemesForFarmer(state, crop);
+    }
+
+    @PostMapping("/sync")
+    public String syncSchemes() throws Exception {
+        return mySchemeSyncService.syncFarmerSchemes();
+    }
+
+    @PostMapping("/sync-details")
+    public String syncSchemeDetails() throws Exception {
+        return mySchemeSyncService.syncSchemeDetails();
     }
 }

@@ -1,4 +1,20 @@
 USE agrosphere_db;
+
+ALTER TABLE schemes
+MODIFY official_website TEXT;
+
+ALTER TABLE schemes
+MODIFY guideline_url TEXT;
+
+ALTER TABLE schemes
+MODIFY apply_link TEXT;
+
+SELECT
+*
+FROM schemes
+WHERE slug = 'phms';
+
+
 INSERT INTO schemes (title, description, eligibility, benefits, region, crops, created_at)
 VALUES
 (

@@ -164,7 +164,7 @@ const t = {
   }
 };
 
-const categories = ["General", "OBC", "SC", "ST", "EWS", "Other"];
+const categories = ["General", "OBC", "SC", "ST"];
 
 const states = [
   "Andhra Pradesh",

@@ -23,13 +23,13 @@ if "Other" not in df["cropType"].values:
 # Encode categorical columns
 encoders = {}
 
-for col in ["state", "cropType", "category", "scheme"]:
+for col in ["state", "cropType", "category"]:
     le = LabelEncoder()
     df[col] = le.fit_transform(df[col])
     encoders[col] = le
 
 # Features
-X = df[["state", "cropType", "landSize", "age", "income", "category", "scheme"]]
+X = df[["state", "cropType", "landSize", "age", "income", "category"]]
 
 # Target
 y = df["eligible"]

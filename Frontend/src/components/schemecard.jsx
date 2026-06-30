@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './schemecard.css';
 
 // Translation map for database schemes
@@ -338,6 +338,36 @@ const schemeTranslations = {
 const SchemeCard = ({ scheme, language = 'EN' }) => {
   const [showModal, setShowModal] = useState(false);
 
+  useEffect(() => {
+    if (showModal) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [showModal]);
+
+
+  // Utility to clean raw HTML, asterisks, and extra spaces from database text
+  const cleanText = (text) => {
+    if (!text) return "";
+    return text.replace(/<[^>]*>?/gm, '') // strip HTML
+               .replace(/\*/g, '')        // remove asterisks
+               .replace(/&nbsp;/g, ' ')   // remove &nbsp;
+               .replace(/\s+/g, ' ')      // remove extra spaces
+               .trim();
+  };
+
+  // Utility to truncate long text for the card preview
+  const truncateText = (text, maxLength) => {
+      if (!text) return "";
+      const clean = cleanText(text);
+      if (clean.length <= maxLength) return clean;
+      return clean.substring(0, maxLength) + "...";
+  };
+
   // Extract variables
   let { title, description, eligibility, benefits, documents_required, apply_link } = scheme;
 
@@ -399,62 +429,68 @@ const SchemeCard = ({ scheme, language = 'EN' }) => {
 
         {/* BODY */}
         <div className="scheme-body">
-          <p>{description}</p>
+          <p>{truncateText(description, 120)}</p>
           
-          {/* Reason Badge */}
-          {scheme.reason && (
-             <div style={{ marginTop: '1rem', padding: '0.75rem', backgroundColor: '#ecfdf5', borderLeft: '4px solid #10b981', borderRadius: '4px' }}>
-                <strong style={{ color: '#065f46', fontSize: '0.9rem', display: 'block', marginBottom: '0.25rem' }}>{ui.whyRec}</strong>
-                <span style={{ color: '#047857', fontSize: '0.85rem' }}>{scheme.reason}</span>
-             </div>
+          {/* Eligibility Preview */}
+          {eligibility && (
+             <p style={{ fontSize: '0.85rem', color: '#666', marginTop: '0.5rem' }}>
+                <strong>{ui.elig}</strong> {truncateText(eligibility, 80)}
+             </p>
           )}
         </div>
 
         {/* FOOTER */}
-        <div className="scheme-footer" style={{ display: 'flex', gap: '0.5rem' }}>
-          <button onClick={() => setShowModal(true)} style={{ flex: 1 }}>
-            {ui.learnMore}
-          </button>
-          {apply_link && (
-            <a href={apply_link} target="_blank" rel="noreferrer" style={{ flex: 1, textAlign: 'center', backgroundColor: '#059669', color: 'white', textDecoration: 'none', padding: '0.75rem', borderRadius: '8px', fontWeight: 'bold' }}>
-               {ui.applyNow}
-            </a>
-          )}
+        <div className="scheme-footer" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
+            <button onClick={() => setShowModal(true)} style={{ flex: 1, padding: '0.75rem' }}>
+              {ui.learnMore}
+            </button>
+            {apply_link && (
+              <a href={apply_link} target="_blank" rel="noreferrer" style={{ flex: 1, textAlign: 'center', backgroundColor: '#059669', color: 'white', textDecoration: 'none', padding: '0.75rem', borderRadius: '8px', fontWeight: 'bold' }}>
+                 {ui.applyNow}
+              </a>
+            )}
+          </div>
         </div>
       </div>
 
       {showModal && (
         <div className="scheme-modal-overlay" onClick={() => setShowModal(false)}>
           <div className="scheme-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2>{title}</h2>
-              <button onClick={() => setShowModal(false)}>{ui.close}</button>
+            <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h2 style={{ margin: 0 }}>{title}</h2>
+              <button onClick={() => setShowModal(false)} style={{ fontSize: '2rem', background: 'transparent', border: 'none', color: 'inherit', cursor: 'pointer', padding: '0 0.5rem', lineHeight: '1' }}>&times;</button>
             </div>
 
             <div className="modal-body">
-              <p><strong>{ui.desc}</strong> {description}</p>
+              <p><strong>{ui.desc}</strong> {cleanText(description)}</p>
 
               {scheme.reason && (
                  <p><strong>{ui.whyRec}</strong> {scheme.reason}</p>
               )}
 
               {eligibility && (
-                <p><strong>{ui.elig}</strong> {eligibility}</p>
+                <p><strong>{ui.elig}</strong> {cleanText(eligibility)}</p>
               )}
 
               {benefits && (
-                <p><strong>{ui.bene}</strong> {benefits}</p>
+                <p><strong>{ui.bene}</strong> {cleanText(benefits)}</p>
               )}
 
               {documents_required && (
-                <p><strong>{ui.docs}</strong> {documents_required}</p>
+                <p><strong>{ui.docs}</strong> {cleanText(documents_required)}</p>
               )}
 
-              {apply_link && (
-                <a href={apply_link} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: '1rem', padding: '0.75rem 1.5rem', backgroundColor: '#10b981', color: 'white', borderRadius: '8px', fontWeight: 'bold', textDecoration: 'none', textAlign: 'center' }}>
-                  {ui.applyNow}
-                </a>
-              )}
+              <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem', justifyContent: 'flex-end', borderTop: '1px solid #eee', paddingTop: '1rem' }}>
+                <button onClick={() => setShowModal(false)} style={{ padding: '0.75rem 1.5rem', backgroundColor: '#ef4444', color: 'white', borderRadius: '8px', fontWeight: 'bold', border: 'none', cursor: 'pointer' }}>
+                  {ui.close}
+                </button>
+                {apply_link && (
+                  <a href={apply_link} target="_blank" rel="noreferrer" style={{ padding: '0.75rem 1.5rem', backgroundColor: '#10b981', color: 'white', borderRadius: '8px', fontWeight: 'bold', textDecoration: 'none', textAlign: 'center' }}>
+                    {ui.applyNow}
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         </div>
